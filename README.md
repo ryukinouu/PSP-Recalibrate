@@ -6,9 +6,9 @@ correction by itself whenever the plugin is switched on, with no cable and no co
 calibration app on the PSP measures the stick and shows it, and a program for Windows, Linux and
 macOS installs both, switches the plugin on and off, and adjusts the correction.
 
-Part of Raven Suite, where it is the app called **Calibrate**.
+Part of Raven Suite, where it is the app called **Recalibrate**.
 
-![The calibration app on the PSP, after measuring: the stick as it is (ring), let go from below, where it stays (box), and what games get (pink dot, in the middle)](docs/screenshots/psp-calibrated.png)
+![The calibration app on the PSP, after measuring: the stick as it is (ring), let go from below, where it stays (box), and what games get (amber dot, in the middle)](docs/screenshots/psp-calibrated.png)
 
 | Part | What it is | Where it goes on the memory stick |
 |---|---|---|
@@ -39,8 +39,8 @@ been tried, and a plugin list with no other `ef0:` lines in it gets an `ms0:` li
       once the stick has stopped travelling, however much it wiggles, or after a second and a
       half whatever it does. △ leaves the step out with what it has.
 
-   Then try the stick: the ring is the stick as it is, the pink dot what games will get, and a
-   pink box is where the stick stays after a let-go from some side. Left and right change the
+   Then try the stick: the ring is the stick as it is, the amber dot what games will get, and an
+   amber box is where the stick stays after a let-go from some side. Left and right change the
    dead zone; ✕ saves.
 3. **Play.** Every game started from then on gets the corrected stick. The PSP does this by
    itself for as long as the plugin is switched on.
@@ -316,7 +316,7 @@ window off the screen.
 | `core.rs`, `payload.rs` | Installing, switching, removing; the plugin and the app built into the program |
 | `stick.rs`, `win.rs`, `unix.rs`, `mounts.rs` | Finding the PSP; what differs by system |
 | `src/lib/*.svelte`, `correct.ts` | The window, and the preview of the correction |
-| `tools/make_icon.py`, `make_art.py`, `bake_font.py` | The icon (the app's tile in the hub), the PSP app's picture, the PSP app's letters |
+| `tools/make_icon.py`, `make_art.py`, `bake_font.py` | The icon (the app's tile in the hub), the PSP app's pictures in the PSP's menu (`make_art.py`, through `make_xmb.py`, the same in each Raven Suite app with a PSP part), the PSP app's letters |
 
 The plugin and the app are C, built with the PSPSDK in Docker (`pspdev/pspdev`). The PC program is
 Tauri 2 (Rust) with a Svelte 5 interface, in Raven Suite's look (`src/theme.css` is the hub's).

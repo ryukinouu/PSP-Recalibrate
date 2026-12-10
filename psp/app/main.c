@@ -306,7 +306,7 @@ static void draw_header(void)
     gfx_round_rect(10, 6, 19, 19, 5, C_ACCENT, 256);
     gfx_ring(19.5f, 15.5f, 5.2f, 1.6f, C_INK0, 256);
     gfx_circle(19.5f, 15.5f, 1.9f, C_INK0, 256);
-    gfx_text(&font_mb, 37, 20, "PSP-Recalibrate", C_TEXT);
+    gfx_text(&font_mb, 37, 20, "Recalibrate", C_TEXT);
     plugin_note(&note, &c, &pill, &pill_color);
     w = gfx_text_width(&font_s, pill);
     gfx_round_rect((float)(SCR_W - 10 - w - 26), 7, (float)(w + 26), 17, 8.5f, C_WHITE, 20);
@@ -475,7 +475,7 @@ static void draw_result(void)
     deadzone_text(&g.work, text, sizeof(text));
     value_row(190, "Dead zone", text, 1, 1);
     gfx_text_wrap(&font_s, TEXT_X, 214, TEXT_W, 15,
-                  "Try the stick: the pink dot is what games will get. Left and right change the dead zone.",
+                  "Try the stick: the amber dot is what games will get. Left and right change the dead zone.",
                   C_TEXT3);
     draw_footer(T_CROSS " Save    " T_CIRCLE " Discard");
 }
@@ -605,7 +605,7 @@ static void draw_progress(void)
         gfx_line(x0, y1, x0, y0, 1, C_WHITE, 70);
         gfx_line(rx - 5, ry, rx + 5, ry, 1.5f, C_TEXT3, 256);
         gfx_line(rx, ry - 5, rx, ry + 5, 1.5f, C_TEXT3, 256);
-        /* Where each let-go came to rest: grey back near the middle, pink where it stayed off. */
+        /* Where each let-go came to rest: grey back near the middle, amber where it stayed off. */
         for (i = 0; i < g.meas.releases; i++) {
             const measure_release *r = &g.meas.release[i];
             if (!r->came_back)

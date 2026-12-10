@@ -255,7 +255,7 @@
             <strong>Let-go detection</strong>
             <span class="muted">
               {#if bands.length}
-                Pushed to the edge and let go, the stick lands in a pink box in the drawing and stays there; it then
+                Pushed to the edge and let go, the stick lands in an amber box in the drawing and stays there; it then
                 reads as centred until it is moved out. Easing it into the box, or holding it there, comes through as it is; only a
                 quick move from the edge that stops right in the box reads as let go too.
               {:else}

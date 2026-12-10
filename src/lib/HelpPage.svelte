@@ -48,7 +48,7 @@
         about where it stays off).
       </li>
       <li>
-        Try the stick: the pink dot is what games will get, and a pink box is where the stick stays after a let-go.
+        Try the stick: the amber dot is what games will get, and an amber box is where the stick stays after a let-go.
         Left and right change the dead zone; ✕ saves.
       </li>
     </ol>
