@@ -1,0 +1,42 @@
+# PSP-Recalibrate settings. The plugin reads them when a game starts; if this file is
+# missing or a value in it is wrong, the stick is left exactly as it is.
+format = 2
+date = 2026-01-01 12:00
+
+# The stick at rest and as far as it reached, as measured on this PSP (0 to 255), and how
+# far it wiggles at rest.
+center_x = 132
+center_y = 117
+min_x = 3
+max_x = 253
+min_y = 4
+max_y = 253
+jitter = 1
+
+# How far from the rest point the stick came back to when let go from each side, in
+# percent of its travel that way (0 to 50).
+zone_right = 1
+zone_down_right = 0
+zone_down = 0
+zone_down_left = 0
+zone_left = 1
+zone_up_left = 2
+zone_up = 1
+zone_up_right = 2
+
+# Where it stays instead after being let go from a side, if it does: left, right, top and
+# bottom (0 to 255).
+stuck_down = 127 133 202 218
+
+# Dead zone beyond the rest area, in percent of the stick's travel (0 to 50).
+deadzone = 5
+# How much of the correction is used, in percent (0 leaves the stick as it is).
+strength = 100
+# The stick is at full tilt at this percent of the measured range (50 to 100).
+reach = 95
+# Smoothing against jitter: 0 off, 1 light, 2 medium, 3 strong.
+smoothing = 1
+# Read the stick as let go when it lands in a band above after being let go: on or off.
+release = on
+# Re-centre in a game: hold L + R + Triangle for 2 seconds with the stick let go.
+recenter = on

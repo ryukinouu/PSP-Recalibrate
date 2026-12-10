@@ -1,0 +1,10 @@
+# Text in the repository with LF line endings, whatever the computer's setting (the Rust tests
+# compare psp/tests/golden-settings.txt byte for byte).
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+*.icns binary
+*.ttf binary
+*.PBP binary
+*.prx binary

@@ -1,0 +1,24 @@
+# Dependencies and build output
+node_modules/
+dist/
+out/
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# PSP builds (build-psp.sh builds in the container and copies to out/psp)
+*.o
+*.elf
+*.prx
+psp/**/EBOOT.PBP
+psp/**/PARAM.SFO
+psp/**/exports.c
+
+# Local to one PC (where Cargo builds)
+.cargo/config.toml
+
+# Editors and logs
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
+__pycache__/

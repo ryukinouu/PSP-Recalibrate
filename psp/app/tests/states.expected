@@ -1,0 +1,18 @@
+01-home-new home settings=missing plugin=off
+02-home-plugin-waits home settings=missing plugin=on
+03-rest calibrate step=1 settings=missing plugin=on
+04-range calibrate step=2 settings=missing plugin=on
+05-letgo-down calibrate step=3 letgoes=5/18 wanted=down_left settings=missing plugin=on
+06-result result center=132,117 range=3-253,4-253 deadzone=3 stays_down letgo_down settings=missing plugin=on
+07-result-letgo result center=132,117 range=3-253,4-253 deadzone=5 stays_down letgo_down settings=missing plugin=on
+08-result-held result center=132,117 range=3-253,4-253 deadzone=5 stays_down settings=missing plugin=on
+09-home-saved home settings=ok plugin=on
+10-home-stick home settings=ok plugin=on
+11-adjust adjust row=4 deadzone=5 strength=100 reach=95 smoothing=2 release=0 recenter=1 settings=ok plugin=on
+12-home-unchanged home settings=ok plugin=on
+13-adjust-strength adjust row=1 deadzone=5 strength=80 reach=95 smoothing=1 release=1 recenter=1 settings=ok plugin=on
+14-home-cancelled home settings=ok plugin=on
+20-home-plugin-off home settings=bad plugin=off
+21-home-plugin-bad home settings=bad plugin=on
+22-adjust-refused home settings=bad plugin=on
+23-plugin-old home settings=bad plugin=old

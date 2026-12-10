@@ -1,0 +1,15 @@
+# The second, short run: the plugin installed but switched off in PLUGINS.TXT, and a damaged
+# settings file (tools/run_in_ppsspp.py puts both in place first).
+wait 10
+shot 20-home-plugin-off
+plugin bad
+wait 2
+shot 21-home-plugin-bad
+tap down
+tap cross
+wait 2
+shot 22-adjust-refused
+plugin old
+wait 2
+shot 23-plugin-old
+quit

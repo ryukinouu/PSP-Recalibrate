@@ -1,0 +1,24 @@
+# PSP-Recalibrate settings. The plugin reads them when a game starts; if this file is
+# missing or a value in it is wrong, the stick is left exactly as it is.
+format = 1
+date = 2026-12-09 14:03
+
+# The stick at rest and as far as it reached, as measured on this PSP (0 to 255).
+center_x = 131
+center_y = 120
+min_x = 6
+max_x = 251
+min_y = 2
+max_y = 249
+rest_spread = 3
+
+# Dead zone around the rest point, in percent of the stick's travel (0 to 50).
+deadzone = 9
+# How much of the correction is used, in percent (0 leaves the stick as it is).
+strength = 100
+# The stick is at full tilt at this percent of the measured range (50 to 100).
+reach = 95
+# Smoothing against jitter: 0 off, 1 light, 2 medium, 3 strong.
+smoothing = 1
+# Re-centre in a game: hold L + R + Triangle for 2 seconds with the stick let go.
+recenter = on
