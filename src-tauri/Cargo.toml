@@ -1,6 +1,7 @@
 [package]
 name = "psp-recalibrate"
 version = "0.2.1"
+license = "GPL-3.0-or-later"
 description = "PSP-Recalibrate: fixes a drifting analog stick on the PSP"
 authors = ["Mahir Hassan"]
 edition = "2021"

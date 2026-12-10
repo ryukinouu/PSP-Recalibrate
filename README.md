@@ -334,5 +334,11 @@ Build the PSP parts first: `npm run exe` refuses to build a program without them
 
 ## License
 
-All rights reserved. The calibration app's letters are Reader Sans (Atkinson Hyperlegible Next),
+Copyright (C) 2026 Mahir Hassan. PSP-Recalibrate is free software: you can share and change it under the GNU General Public License, version 3 or
+(at your option) any later version. See [LICENSE](LICENSE).
+
+The licence covers the code, not the Raven Suite name, the raven logo or the apps' names and
+icons: see [TRADEMARKS.md](TRADEMARKS.md).
+
+The calibration app's letters are Reader Sans (Atkinson Hyperlegible Next),
 under the SIL Open Font License: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.2.1",
   "description": "PSP-Recalibrate: fixes a drifting analog stick on the PSP",
-  "license": "UNLICENSED",
+  "license": "GPL-3.0-or-later",
   "type": "module",
   "scripts": {
     "dev": "vite",
