@@ -1,7 +1,8 @@
 name: Release
 
 # Builds PSP-Recalibrate: the PSP plugin and calibration app in Docker (with their tests), then
-# the Windows program with both built in (with its tests).
+# the program with both built in (with its tests) for Windows, for Linux (an AppImage) and for
+# macOS (one app for Apple silicon and Intel).
 # For a tag vX.Y.Z it publishes them as calibrate-vX.Y.Z in the public
 # ryukinouu/raven-suite-releases, which Raven Suite installs from.
 #
@@ -154,11 +155,124 @@ jobs:
           if-no-files-found: error
           path: out/PSP-Recalibrate.exe
 
+  # The AppImage, built on the oldest Ubuntu that GitHub offers so that it runs on older systems
+  # too, with the plugin and the calibration app built in.
+  linux:
+    name: Linux (AppImage)
+    needs: [version, psp]
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: psp
+          path: out/psp
+      # What Tauri 2 builds against (WebKitGTK 4.1, GTK 3), and Xvfb to start the app in.
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev libayatana-appindicator3-dev libxdo-dev libssl-dev \
+            patchelf file xvfb
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Rust
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: Interface checks and tests
+        run: npm run check && npm test
+      - name: Core tests
+        working-directory: src-tauri
+        run: cargo test
+      - name: AppImage
+        run: npm run bundle
+      # The AppImage starts on an X11 screen with a stand-in memory stick and stays up.
+      - name: The app starts
+        run: |
+          stick="$RUNNER_TEMP/stick"
+          mkdir -p "$stick/PSP/GAME" "$stick/SEPLUGINS"
+          export APPIMAGE_EXTRACT_AND_RUN=1 PSP_RECALIBRATE_DATA="$RUNNER_TEMP/settings"
+          # shellcheck disable=SC2016 # the inner script expands its own variables
+          xvfb-run -a sh -c '
+            out/PSP-Recalibrate-linux-x86_64.AppImage --stick "$0" > "$RUNNER_TEMP/app.log" 2>&1 &
+            pid=$!
+            sleep 15
+            if ! kill -0 $pid 2>/dev/null; then echo "::error::PSP-Recalibrate ended within 15 seconds."; cat "$RUNNER_TEMP/app.log"; exit 1; fi
+            kill $pid
+          ' "$stick"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          if-no-files-found: error
+          path: out/PSP-Recalibrate-linux-x86_64.AppImage
+
+  macos:
+    name: macOS (Apple silicon and Intel)
+    needs: [version, psp]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: psp
+          path: out/psp
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal && rustup default stable
+          rustup target add aarch64-apple-darwin x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: Core tests
+        working-directory: src-tauri
+        run: cargo test
+      - name: App
+        run: npm run bundle
+      # Both kinds of Mac in the one program, its version, and its (ad hoc) signature, which
+      # lets macOS offer "Open Anyway" for an app from outside the App Store. Then it starts
+      # with a stand-in memory stick and stays up.
+      - name: Check the app
+        run: |
+          app="$(mktemp -d)"
+          ditto -x -k out/PSP-Recalibrate-macos.zip "$app"
+          plist="$app/PSP-Recalibrate.app/Contents/Info.plist"
+          program="$app/PSP-Recalibrate.app/Contents/MacOS/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$plist")"
+          archs="$(lipo -archs "$program")"
+          echo "$program: $archs"
+          for arch in x86_64 arm64; do
+            case " $archs " in *" $arch "*) ;; *) echo "::error::The app has no $arch part."; exit 1 ;; esac
+          done
+          got="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist")"
+          if [ "$got" != "${{ needs.version.outputs.version }}" ]; then echo "::error::The app says $got."; exit 1; fi
+          codesign --verify --deep --strict "$app/PSP-Recalibrate.app"
+          stick="$RUNNER_TEMP/stick"
+          mkdir -p "$stick/PSP/GAME" "$stick/SEPLUGINS"
+          PSP_RECALIBRATE_DATA="$RUNNER_TEMP/settings" "$program" --stick "$stick" > "$RUNNER_TEMP/app.log" 2>&1 &
+          pid=$!
+          sleep 15
+          if ! kill -0 $pid 2>/dev/null; then echo "::error::PSP-Recalibrate ended within 15 seconds."; cat "$RUNNER_TEMP/app.log"; exit 1; fi
+          kill $pid
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          if-no-files-found: error
+          path: out/PSP-Recalibrate-macos.zip
+
   # A tag vX.Y.Z publishes the files as calibrate-vX.Y.Z in the public raven-suite-releases, where
   # Raven Suite installs PSP-Recalibrate from.
   publish:
     name: Publish
-    needs: [version, sign]
+    needs: [version, sign, linux, macos]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
@@ -185,7 +299,7 @@ jobs:
             echo '## SHA-256'
             echo
             echo '```'
-            (cd dist && sha256sum PSP-Recalibrate.exe)
+            (cd dist && sha256sum PSP-Recalibrate.exe PSP-Recalibrate-linux-x86_64.AppImage PSP-Recalibrate-macos.zip)
             echo '```'
           } >> notes.md
           grep -v 'github\.com/ryukinouu/PSP-Recalibrate' notes.md > public-notes.md
@@ -200,7 +314,7 @@ jobs:
             exit 1
           fi
           tag="calibrate-$GITHUB_REF_NAME"
-          files=(dist/PSP-Recalibrate.exe "dist/PSP-Recalibrate-THIRD-PARTY-NOTICES.md")
+          files=(dist/PSP-Recalibrate.exe dist/PSP-Recalibrate-linux-x86_64.AppImage dist/PSP-Recalibrate-macos.zip "dist/PSP-Recalibrate-THIRD-PARTY-NOTICES.md")
           if gh release view "$tag" > /dev/null 2>&1; then
             gh release upload "$tag" "${files[@]}" --clobber
           else

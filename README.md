@@ -15,7 +15,7 @@ Part of Raven Suite, where it is the app called **Recalibrate**.
 | The plugin | `recalibrate.prx`, for ARK-4 (and PRO or ME) custom firmware | `SEPLUGINS/recalibrate/recalibrate.prx`, and a line in the plugin list |
 | Its settings | `settings.txt`, a short text file written by the calibration app | `SEPLUGINS/recalibrate/settings.txt` |
 | The calibration app | `EBOOT.PBP`, a homebrew app (Game, Memory Stick, PSP-Recalibrate) | `PSP/GAME/Recalibrate/EBOOT.PBP` |
-| The PC program | `PSP-Recalibrate.exe` for Windows 10 / 11; the plugin and the app are built into it | Nowhere: it runs on the computer |
+| The PC program | `PSP-Recalibrate.exe` for Windows 10 / 11, `PSP-Recalibrate-linux-x86_64.AppImage` for Linux and `PSP-Recalibrate-macos.zip` for macOS (see [Linux and macOS](#linux-and-macos)); the plugin and the app are built into each | Nowhere: it runs on the computer |
 
 It is made for the PSP-3000 with ARK-4. The other models have the same stick and should work the
 same; a PSP Go's internal storage (`ef0:`) is looked for by the plugin and the app, but has not
@@ -250,6 +250,52 @@ is complete. Every file it replaces or deletes on the PSP is copied to the compu
 `~/.config/PSP-Recalibrate/backups`, on macOS `~/Library/Application Support/PSP-Recalibrate/backups`),
 with the file's place on the stick under it. The Help page has a button that opens the folder.
 
+## Linux and macOS
+
+Both are built and tested by GitHub's runners (`.github/workflows/release.yml`): the tests of the
+core run on Linux and on a Mac, and each program is started there once on a stand-in memory stick.
+**Not tried yet:** a real PSP's memory stick on a real Linux PC or Mac.
+
+### Linux
+
+`PSP-Recalibrate-linux-x86_64.AppImage` is for 64-bit (x86_64) Linux on X11 or Wayland: Ubuntu
+22.04 or newer, Fedora, Debian 12, Mint and the like. One file, nothing to install.
+
+1. Make the AppImage a program and start it:
+   `chmod +x PSP-Recalibrate-linux-x86_64.AppImage && ./PSP-Recalibrate-linux-x86_64.AppImage`
+   (or **Properties → Allow executing file as program** in the file manager, then double-click).
+   An AppImage needs FUSE 2: if it does not start, install it (`sudo apt install libfuse2` on
+   Ubuntu 22.04, `libfuse2t64` on 24.04), or start it with `--appimage-extract-and-run`.
+2. Put the PSP in USB mode. The desktop mounts its memory stick (under `/media/<you>` or
+   `/run/media/<you>`), and PSP-Recalibrate finds it there by itself; one mounted under `/mnt` is
+   found too. It reads the system's list of mounted volumes (`/proc/self/mounts`) and only looks
+   at drives, never at network shares.
+
+It runs on X11 and on Wayland, whichever the desktop uses (GTK chooses; `GDK_BACKEND` overrides
+it). WebKitGTK's DMA-BUF drawing is switched off, because it leaves the window blank on some
+systems (NVIDIA's driver, virtual machines, some Wayland desktops); with NVIDIA's own driver its
+compositing is switched off too. Each can be turned back on: start it with
+`WEBKIT_DISABLE_DMABUF_RENDERER=0` or `WEBKIT_DISABLE_COMPOSITING_MODE=0`. The AppImage brings
+WebKitGTK and GTK with it, but not the Wayland and graphics libraries, which have to be the
+system's own.
+
+A FAT memory stick may show its folders in small letters on Linux (`psp`, `seplugins`):
+PSP-Recalibrate finds them in any capitals, and makes new ones the way the PSP names them.
+
+### macOS
+
+`PSP-Recalibrate-macos.zip` holds `PSP-Recalibrate.app`, for macOS 10.15 or newer on Apple
+silicon and Intel Macs.
+
+1. Unzip it and move `PSP-Recalibrate.app` to **Applications**.
+2. The app is not from the App Store and is not notarized, so the first time macOS refuses to open
+   it. Open it once, close the message, then go to **System Settings → Privacy & Security**, and
+   by "PSP-Recalibrate was blocked" press **Open Anyway** (and confirm). After that it opens like
+   any app.
+3. Put the PSP in USB mode: its memory stick appears in Finder and in `/Volumes`, and
+   PSP-Recalibrate finds it there by itself. The first time, macOS asks whether PSP-Recalibrate may
+   use files on a removable volume: allow it.
+
 ## Building and testing
 
 Git Bash; Node, Rust with cargo in `~/.cargo/bin`, Docker Desktop for the PSP parts, and Python
@@ -323,14 +369,16 @@ Tauri 2 (Rust) with a Svelte 5 interface, in Raven Suite's look (`src/theme.css`
 
 ## Releasing
 
-A release is `PSP-Recalibrate.exe` in the public `ryukinouu/raven-suite-releases`, tagged
-`calibrate-vX.Y.Z` after the app's name in the hub, with the notes from `release-notes/`:
+A release is the three programs (`PSP-Recalibrate.exe`, `PSP-Recalibrate-linux-x86_64.AppImage`
+and `PSP-Recalibrate-macos.zip`) in the public `ryukinouu/raven-suite-releases`, tagged
+`calibrate-vX.Y.Z` after the app's name in the hub, with the notes from `release-notes/`.
+Pushing a tag `vX.Y.Z` makes it: the Release workflow builds the PSP parts, builds and tests the
+program for each system with them built in, signs the Windows one and publishes all three. The
+version in `package.json`, `src-tauri/Cargo.toml` and `src-tauri/tauri.conf.json` has to be the
+tag's.
 
-```sh
-gh release create calibrate-vX.Y.Z out/PSP-Recalibrate.exe --repo ryukinouu/raven-suite-releases --title "PSP-Recalibrate X.Y.Z" --notes-file release-notes/vX.Y.Z.md --latest=false
-```
-
-Build the PSP parts first: `npm run exe` refuses to build a program without them.
+By hand, build the PSP parts first: `npm run exe` and `npm run bundle` refuse to build a program
+without them.
 
 ## License
 

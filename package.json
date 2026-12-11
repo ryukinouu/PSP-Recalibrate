@@ -1,7 +1,7 @@
 {
   "name": "psp-recalibrate",
   "private": true,
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "PSP-Recalibrate: fixes a drifting analog stick on the PSP",
   "license": "GPL-3.0-or-later",
   "type": "module",
@@ -11,7 +11,7 @@
     "check": "svelte-check --tsconfig ./tsconfig.app.json && tsc -p tsconfig.node.json",
     "test": "node --test \"src/**/*.test.ts\"",
     "exe": "node tools/exe.mjs --check && tauri build --no-bundle && node tools/exe.mjs",
-    "bundle": "node tools/bundle.mjs",
+    "bundle": "node tools/exe.mjs --check && node tools/bundle.mjs",
     "e2e": "node tools/e2e.mjs",
     "tauri": "tauri"
   },

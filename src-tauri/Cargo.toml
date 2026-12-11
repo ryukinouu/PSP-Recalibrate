@@ -1,6 +1,6 @@
 [package]
 name = "psp-recalibrate"
-version = "0.2.3"
+version = "0.2.4"
 license = "GPL-3.0-or-later"
 description = "PSP-Recalibrate: fixes a drifting analog stick on the PSP"
 authors = ["Mahir Hassan"]
